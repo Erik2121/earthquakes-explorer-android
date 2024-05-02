@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Earthquakes_Explorer_v2</string>
+    <string name="title_activity_login">LoginActivity</string>
+    <string name="prompt_email">Email</string>
+    <string name="prompt_password">Password</string>
+    <string name="action_sign_in">Sign in or register</string>
+    <string name="action_sign_in_short">Sign in</string>
+    <string name="welcome">"Welcome !"</string>
+    <string name="invalid_username">Not a valid username</string>
+    <string name="invalid_password">Password must be >5 characters</string>
+    <string name="login_failed">"Login failed"</string>
+    <string name="email_login">Email</string>
+    <string name="password_login">Password</string>
+    <string name="login_login">Login</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="don_t_have_an_account_sign_up_here">Don\'t have an account? Sign up here.</string>
+    <string name="password_sign_up">Password</string>
+    <string name="retype_password_sign_up">Retype Password</string>
+    <string name="sign_up_sign_up">Sign Up</string>
+</resources>
