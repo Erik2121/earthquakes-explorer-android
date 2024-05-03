@@ -53,26 +53,31 @@ class LogIn : AppCompatActivity() {
     private fun login() {
         val email = loginEmail.text.toString()
         val password = loginPassword.text.toString()
+        if (email.isNotEmpty() || password.isNotEmpty()) {
+            auth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(this) { task ->
+                    if (task.isSuccessful) {
 
-        auth.signInWithEmailAndPassword(email, password)
-            .addOnCompleteListener(this) { task ->
-                if (task.isSuccessful) {
+                        Log.d(TAG, "signInWithEmail:success")
+                        val user = auth.currentUser
+                        Intent(this, HomeActivity::class.java).also {
+                            startActivity(it)
+                        }
+                    } else {
+                        Log.w(TAG, "signInWithEmail:failure", task.exception)
+                        Toast.makeText(
+                            baseContext,
+                            "Authentication failed.",
+                            Toast.LENGTH_SHORT,
+                        ).show()
 
-                    Log.d(TAG, "signInWithEmail:success")
-                    val user = auth.currentUser
-                    Intent(this, HomeActivity::class.java).also {
-                        startActivity(it)
+
                     }
-                } else {
-                    Log.w(TAG, "signInWithEmail:failure", task.exception)
-                    Toast.makeText(
-                        baseContext,
-                        "Authentication failed.",
-                        Toast.LENGTH_SHORT,
-                    ).show()
-
-
                 }
-            }
+        } else {
+            loginEmail.error = "Email is required"
+            loginPassword.error = "Password is required"
+        }
+
     }
 }
