@@ -1,5 +1,6 @@
 package com.example.earthquakes_explorer_v2
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import androidx.activity.compose.setContent
@@ -53,7 +54,11 @@ class HomeActivity : AppCompatActivity() {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedButton(
-                        onClick = {},
+                        onClick = {
+                            Intent(this@HomeActivity, Account::class.java).also {
+                                startActivity(it)
+                            }
+                        },
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.account_icon),
@@ -63,7 +68,9 @@ class HomeActivity : AppCompatActivity() {
                     Text(text = "Home", color = Color.White)
                     TextButton(onClick = {
                         auth.signOut()
-                        finish()
+                        Intent(this@HomeActivity, LogIn::class.java).also {
+                            startActivity(it)
+                        }
                     }
                     ) {
                         Text(text = "Log out", color = Color.White)
@@ -110,7 +117,12 @@ class HomeActivity : AppCompatActivity() {
                         .padding(2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(text = "Magnitude", color = Color(0xFF004ba8), fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    Text(
+                        text = "Magnitude",
+                        color = Color(0xFF004ba8),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp
+                    )
                     Row() {
                         TextButton(onClick = {}) {
                             Text(text = "All", color = Color.White)
