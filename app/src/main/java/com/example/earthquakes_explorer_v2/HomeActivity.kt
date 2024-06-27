@@ -1,148 +1,349 @@
 package com.example.earthquakes_explorer_v2
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Url
+
+data class EarthquakeResponse(
+    val type: String,
+    val metadata: Metadata,
+    val features: List<Feature>
+)
+
+data class Metadata(
+    val generated: Long,
+    val url: String,
+    val title: String,
+    val status: Int,
+    val api: String,
+    val count: Int
+)
+
+data class Feature(
+    val type: String,
+    val properties: Properties,
+    val geometry: Geometry,
+    val id: String
+)
+
+data class Properties(
+    val mag: Double,
+    val place: String,
+    val time: Long,
+    val updated: Long,
+    val tz: Any?, // Use Any? to handle null values
+    val url: String,
+    val detail: String,
+    val felt: Any?, // Use Any? to handle null values
+    val cdi: Any?, // Use Any? to handle null values
+    val mmi: Any?, // Use Any? to handle null values
+    val alert: Any?, // Use Any? to handle null values
+    val status: String,
+    val tsunami: Int,
+    val sig: Int,
+    val net: String,
+    val code: String,
+    val ids: String,
+    val sources: String,
+    val types: String,
+    val nst: Any?, // Use Any? to handle null values
+    val dmin: Any?, // Use Any? to handle null values
+    val rms: Double,
+    val gap: Any?, // Use Any? to handle null values
+    val magType: String,
+    val type: String,
+    val title: String
+)
+
+data class Geometry(
+    val type: String,
+    val coordinates: List<Double>
+)
+
+data class EarthquakeCardProps(
+    val color: Color,
+    val title: String,
+    val mag: Double,
+    val detailsPageUrl: String
+)
+
+// Retrofit Service
+interface EarthquakeService {
+    @GET
+    suspend fun getEarthquakes(@Url url: String): EarthquakeResponse
+}
+
+
+// Retrofit Instance
+object RetrofitInstance {
+    val api: EarthquakeService by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://earthquake.usgs.gov/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(EarthquakeService::class.java)
+    }
+}
 
 class HomeActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
-    private lateinit var logOutButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         auth = FirebaseAuth.getInstance()
         setContent {
+            HomeScreen(auth)
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(auth: FirebaseAuth) {
+    val context = LocalContext.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .height(56.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(
+                onClick = {
+                    Intent(context, Account::class.java).also {
+                        context.startActivity(it)
+                    }
+                },
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.account_icon),
+                    contentDescription = "Account icon"
+                )
+            }
+            Text(text = "Home", color = Color.White)
+            TextButton(onClick = {
+                auth.signOut()
+                Intent(context, LogIn::class.java).also {
+                    context.startActivity(it)
+                }
+            }) {
+                Text(text = "Log out", color = Color.White)
+            }
+        }
+        FilterSection()
+    }
+}
+
+@Composable
+fun FilterSection() {
+    var selectMagnitude by remember { mutableStateOf<String?>(null) }
+    var selectPeriod by remember { mutableStateOf<String?>(null) }
+    var earthquakeResponse by remember { mutableStateOf<EarthquakeResponse?>(null) }
+    val coroutineScope = rememberCoroutineScope()
+
+    Column {
+        // Period Selection
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(2.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            TextButton(onClick = { selectPeriod = "hour" }) {
+                Text(text = "Past Hour", color = Color.White)
+            }
+            TextButton(onClick = { selectPeriod = "day" }) {
+                Text(text = "Past Day", color = Color.White)
+            }
+            TextButton(onClick = { selectPeriod = "week" }) {
+                Text(text = "Past Week", color = Color.White)
+            }
+            TextButton(onClick = { selectPeriod = "month" }) {
+                Text(text = "Past Month", color = Color.White)
+            }
+        }
+
+        // Magnitude Selection
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(2.dp),
+            horizontalArrangement = Arrangement.Center
+        ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
+                    .fillMaxWidth()
+                    .padding(2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(
-                    modifier = Modifier
-                        .height(56.dp)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            Intent(this@HomeActivity, Account::class.java).also {
-                                startActivity(it)
-                            }
-                        },
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.account_icon),
-                            contentDescription = "Account icon"
-                        )
+                Text(
+                    text = "Magnitude",
+                    color = Color(0xFF004ba8),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp
+                )
+                Row {
+                    TextButton(onClick = { selectMagnitude = "all" }) {
+                        Text(text = "All", color = Color.White)
                     }
-                    Text(text = "Home", color = Color.White)
-                    TextButton(onClick = {
-                        auth.signOut()
-                        Intent(this@HomeActivity, LogIn::class.java).also {
-                            startActivity(it)
-                        }
+                    TextButton(onClick = { selectMagnitude = "1.0" }) {
+                        Text(text = "1.0+", color = Color.White)
                     }
-                    ) {
-                        Text(text = "Log out", color = Color.White)
+                    TextButton(onClick = { selectMagnitude = "2.5" }) {
+                        Text(text = "2.5+", color = Color.White)
+                    }
+                    TextButton(onClick = { selectMagnitude = "4.5" }) {
+                        Text(text = "4.5+", color = Color.White)
                     }
                 }
-                FilterSection()
+            }
+        }
+
+        LaunchedEffect(selectMagnitude, selectPeriod) {
+            if (selectMagnitude != null && selectPeriod != null) {
+                val url =
+                    "earthquakes/feed/v1.0/summary/${selectMagnitude}_${selectPeriod}.geojson"
+                coroutineScope.launch {
+                    try {
+                        earthquakeResponse = RetrofitInstance.api.getEarthquakes(url)
+                        Log.d("API Response", "Earthquakes: $earthquakeResponse")
+                    } catch (e: Exception) {
+                        Log.e("API Error", "Failed to fetch earthquakes", e)
+                    } finally {
+                        selectPeriod = null
+                        selectMagnitude = null
+                    }
+                }
+            }
+        }
+
+        earthquakeResponse?.let { response ->
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            ) {
+                response.features.forEach { feature ->
+                    val props = feature.properties
+                    EarthquakeCard(
+                        EarthquakeCardProps(
+                            color = when {
+                                props.mag < 2.5 -> Color(0xFF00FF00)
+                                props.mag < 4.5 && props.mag > 2.5 -> Color(0xFFFFA500)
+                                else -> Color(0xFFFF0000)
+                            },
+                            title = props.title,
+                            mag = props.mag,
+                            detailsPageUrl = props.url
+                        )
+                    )
+                }
             }
         }
     }
+}
 
-    @Preview
-    @Composable
-    fun FilterSection() {
-        Column() {
-            Row(
+@Composable
+fun EarthquakeCard(props: EarthquakeCardProps) {
+    val context = LocalContext.current
+
+    Box(
+        modifier = Modifier
+            .padding(5.dp)
+            .fillMaxWidth()
+            .height(90.dp)
+            .background(Color(0xFF99CCFF), shape = RoundedCornerShape(10.dp))
+            .padding(10.dp)
+
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(2.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .size(60.dp)
+                    .background(props.color, shape = RoundedCornerShape(30.dp)),
+                contentAlignment = Alignment.Center
             ) {
-                TextButton(onClick = {}) {
-                    Text(text = "Past Hour", color = Color.White)
-                }
-                TextButton(onClick = {}) {
-                    Text(text = "Past Day", color = Color.White)
-                }
-                TextButton(onClick = {}) {
-                    Text(text = "Past Week", color = Color.White)
-                }
-                TextButton(onClick = {}) {
-                    Text(text = "Past Month", color = Color.White)
-                }
-
+                Text(
+                    text = props.mag.toFloat().toString(),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
             }
-            Row(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxHeight()
                     .padding(2.dp),
-                horizontalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.End
             ) {
-                Column(
+                Text(
+                    text = props.title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .width(100.dp)
+                        .height(20.dp)
+                        .background(props.color, shape = RoundedCornerShape(5.dp))
+                        .clickable {
+                            navigateToDetails(context, props.detailsPageUrl)
+                        },
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Magnitude",
-                        color = Color(0xFF004ba8),
+                        text = "View Details",
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
+                        color = Color.White
                     )
-                    Row() {
-                        TextButton(onClick = {}) {
-                            Text(text = "All", color = Color.White)
-                        }
-                        TextButton(onClick = {}) {
-                            Text(text = "1.0+", color = Color.White)
-                        }
-                        TextButton(onClick = {}) {
-                            Text(text = "2.5+", color = Color.White)
-                        }
-                        TextButton(onClick = {}) {
-                            Text(text = "4.5+", color = Color.White)
-                        }
-
-                    }
                 }
-
-
             }
         }
     }
+}
 
+fun navigateToDetails(context: Context, detailsPageUrl: String) {
+    val intent = Intent(context, DetailsActivity::class.java).apply {
+        putExtra("detailsUrl", detailsPageUrl)
+    }
+    context.startActivity(intent)
 }
