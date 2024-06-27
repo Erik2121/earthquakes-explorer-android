@@ -265,7 +265,7 @@ fun FilterSection() {
                             },
                             title = props.title,
                             mag = props.mag,
-                            detailsPageUrl = props.url
+                            detailsPageUrl = props.detail
                         )
                     )
                 }
@@ -326,6 +326,7 @@ fun EarthquakeCard(props: EarthquakeCardProps) {
                         .background(props.color, shape = RoundedCornerShape(5.dp))
                         .clickable {
                             navigateToDetails(context, props.detailsPageUrl)
+                            Log.d("daaa", "as")
                         },
                     contentAlignment = Alignment.Center
                 ) {
