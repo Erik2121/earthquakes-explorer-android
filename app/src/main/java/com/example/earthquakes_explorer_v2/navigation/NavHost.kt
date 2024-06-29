@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.earthquakes_explorer_v2.screens.ui.home.HomeScreen
+import com.example.earthquakes_explorer_v2.screens.ui.reports.AddReportScreen
 import com.example.earthquakes_explorer_v2.screens.ui.reports.Reports
 import com.example.earthquakes_explorer_v2.screens.ui.settings.SettingsScreen
 
@@ -31,6 +32,7 @@ fun NavigationHost(
         composable(NavItem.Home.route) { HomeScreen(auth) }
         composable(NavItem.Reports.route) { Reports() }
         composable(NavItem.Settings.route) { SettingsScreen() }
+        composable(NavItem.AddReport.route) { AddReportScreen(navController) }
     }
 }
 

@@ -31,11 +31,12 @@
             android:name=".screens.ui.home.HomeActivity"
             android:exported="false"
             android:label="Home" />
+        
+        <activity
+            android:name=".screens.ui.reports.AddReport"
+            android:exported="false"
+            android:label="Add Report" />
 
-        <!--        <activity-->
-        <!--            android:name=".screens.ui.reports.AddReport"-->
-        <!--            android:exported="false"-->
-        <!--            android:label="Add Report" />-->
 
         <activity
             android:name=".MainActivity"
