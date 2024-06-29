@@ -25,6 +25,7 @@ class SignUp : AppCompatActivity() {
     private lateinit var signUpPassword: EditText
     private lateinit var signUpRetryPassword: EditText
     private lateinit var signUpButton: Button
+    private lateinit var logInButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,11 +42,16 @@ class SignUp : AppCompatActivity() {
         signUpPassword = findViewById(R.id.signUpPassword)
         signUpRetryPassword = findViewById(R.id.signUpRetypePassword)
         signUpButton = findViewById(R.id.buttonSignUp)
+        logInButton = findViewById(R.id.backLogin)
 
         signUpButton.setOnClickListener {
             register()
         }
-
+        logInButton.setOnClickListener {
+            Intent(this, LogIn::class.java).also {
+                startActivity(it)
+            }
+        }
     }
 
     private fun register() {

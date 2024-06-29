@@ -7,6 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.CircularProgressIndicator
+//noinspection UsingMaterialAndMaterial3Libraries
 import androidx.compose.material.Divider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -157,13 +159,11 @@ data class Geometry_(
     val coordinates: List<Double>
 )
 
-// Retrofit Service
 interface EarthquakeDetailService {
     @GET
     suspend fun getEarthquakeDetails(@Url url: String): EarthquakeDetailResponse
 }
 
-// Retrofit Instance
 object EarthquakeDetailRetrofitInstance {
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         setLevel(HttpLoggingInterceptor.Level.BODY)
@@ -201,6 +201,7 @@ class DetailsActivity : ComponentActivity() {
 fun DetailsScreen(detailsUrl: String) {
     val context = LocalContext.current
     var earthquakeDetailsResponse by remember { mutableStateOf<EarthquakeDetailResponse?>(null) }
+    var isLoading by remember { mutableStateOf(true) }
     val coroutineScope = rememberCoroutineScope()
 
     Column(
@@ -227,7 +228,7 @@ fun DetailsScreen(detailsUrl: String) {
         }
 
         LaunchedEffect(detailsUrl) {
-            Log.d("DetailsActivity21", "Fetching details for: $detailsUrl")
+            Log.d("DetailsActivity", "Fetching details for: $detailsUrl")
             coroutineScope.launch {
                 try {
                     val response =
@@ -238,17 +239,25 @@ fun DetailsScreen(detailsUrl: String) {
                     Log.e("DetailsActivity", "IOException: ${e.message}")
                 } catch (e: Exception) {
                     Log.e("DetailsActivity", "Exception: ${e.message}")
+                } finally {
+                    isLoading = false
                 }
             }
         }
 
-        earthquakeDetailsResponse?.let { response ->
-            DetailsCard("Title", response.properties.title)
-            DetailsCard("Magnitude", response.properties.mag.toString())
-            DetailsCard("Time", Date(response.properties.time).toString())
-            DetailsCard("Status", response.properties.status)
-            DetailsCard("Tsunami", response.properties.tsunami.toString())
-            DetailsCard("Type", response.properties.type)
+        if (isLoading) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
+            earthquakeDetailsResponse?.let { response ->
+                DetailsCard("Title", response.properties.title)
+                DetailsCard("Magnitude", response.properties.mag.toString())
+                DetailsCard("Time", Date(response.properties.time).toString())
+                DetailsCard("Status", response.properties.status)
+                DetailsCard("Tsunami", response.properties.tsunami.toString())
+                DetailsCard("Type", response.properties.type)
+            }
         }
     }
 }
@@ -268,5 +277,4 @@ fun DetailsCard(title: String, value: String) {
         }
         Divider(color = Color.White)
     }
-
 }

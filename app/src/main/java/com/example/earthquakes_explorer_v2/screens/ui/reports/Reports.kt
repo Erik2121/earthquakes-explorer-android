@@ -142,15 +142,12 @@ fun Reports(navController: NavController) {
                     reportsResponse =
                         RetrofitInstanceReports.api.getReports("earthquake/myReportedEarthquakes")
                     filteredReports = reportsResponse
-
-                    // Save reports to local storage
                     sharedPreferences.edit().putString("reports", gson.toJson(reportsResponse))
                         .apply()
                     Log.d("Reports", reportsResponse.toString())
                 } catch (e: Exception) {
                     e.printStackTrace()
                     Log.d("Reports", e.toString())
-                    // Load reports from local storage
                     val reportsJson = sharedPreferences.getString("reports", null)
                     if (reportsJson != null) {
                         val type = object : TypeToken<List<EarthquakeReport>>() {}.type

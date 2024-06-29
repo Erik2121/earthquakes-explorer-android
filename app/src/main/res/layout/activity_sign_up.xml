@@ -50,6 +50,14 @@
             android:backgroundTint="#2196F3"
             android:text="@string/sign_up_sign_up" />
 
+        <Button
+            android:id="@+id/backLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#2196F3"
+            android:text="Log in"
+            tools:ignore="HardcodedText" />
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

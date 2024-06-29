@@ -63,13 +63,13 @@ data class Properties(
     val place: String,
     val time: Long,
     val updated: Long,
-    val tz: Any?, // Use Any? to handle null values
+    val tz: Any?,
     val url: String,
     val detail: String,
-    val felt: Any?, // Use Any? to handle null values
-    val cdi: Any?, // Use Any? to handle null values
-    val mmi: Any?, // Use Any? to handle null values
-    val alert: Any?, // Use Any? to handle null values
+    val felt: Any?,
+    val cdi: Any?,
+    val mmi: Any?,
+    val alert: Any?,
     val status: String,
     val tsunami: Int,
     val sig: Int,
@@ -78,10 +78,10 @@ data class Properties(
     val ids: String,
     val sources: String,
     val types: String,
-    val nst: Any?, // Use Any? to handle null values
-    val dmin: Any?, // Use Any? to handle null values
+    val nst: Any?,
+    val dmin: Any?,
     val rms: Double,
-    val gap: Any?, // Use Any? to handle null values
+    val gap: Any?,
     val magType: String,
     val type: String,
     val title: String
@@ -99,14 +99,11 @@ data class EarthquakeCardProps(
     val detailsPageUrl: String
 )
 
-// Retrofit Service
 interface EarthquakeService {
     @GET
     suspend fun getEarthquakes(@Url url: String): EarthquakeResponse
 }
 
-
-// Retrofit Instance
 object RetrofitInstance {
     val api: EarthquakeService by lazy {
         Retrofit.Builder()
@@ -127,7 +124,6 @@ class HomeActivity : AppCompatActivity() {
     }
 }
 
-
 @Composable
 fun MainScreen() {
     val navController = rememberNavController()
@@ -135,7 +131,6 @@ fun MainScreen() {
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) },
         containerColor = Color.DarkGray
-
     ) { innerPadding ->
         NavigationHost(navController, Modifier.padding(innerPadding))
     }
@@ -188,6 +183,7 @@ fun FilterSection() {
     var selectMagnitude by remember { mutableStateOf<String?>(null) }
     var selectPeriod by remember { mutableStateOf<String?>(null) }
     var earthquakeResponse by remember { mutableStateOf<EarthquakeResponse?>(null) }
+    var isLoading by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
 
     Column {
@@ -250,12 +246,14 @@ fun FilterSection() {
                 val url =
                     "earthquakes/feed/v1.0/summary/${selectMagnitude}_${selectPeriod}.geojson"
                 coroutineScope.launch {
+                    isLoading = true
                     try {
                         earthquakeResponse = RetrofitInstance.api.getEarthquakes(url)
                         Log.d("API Response", "Earthquakes: $earthquakeResponse")
                     } catch (e: Exception) {
                         Log.e("API Error", "Failed to fetch earthquakes", e)
                     } finally {
+                        isLoading = false
                         selectPeriod = null
                         selectMagnitude = null
                     }
@@ -263,27 +261,37 @@ fun FilterSection() {
             }
         }
 
-        earthquakeResponse?.let { response ->
-            Column(
+        if (isLoading) {
+            Box(
                 modifier = Modifier
-                    .height(450.dp)
-                    .verticalScroll(rememberScrollState())
-
+                    .fillMaxSize()
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center
             ) {
-                response.features.forEach { feature ->
-                    val props = feature.properties
-                    EarthquakeCard(
-                        EarthquakeCardProps(
-                            color = when {
-                                props.mag < 2.5 -> Color(0xFF00FF00)
-                                props.mag < 4.5 && props.mag > 2.5 -> Color(0xFFFFA500)
-                                else -> Color(0xFFFF0000)
-                            },
-                            title = props.title,
-                            mag = props.mag,
-                            detailsPageUrl = props.detail
+                CircularProgressIndicator()
+            }
+        } else {
+            earthquakeResponse?.let { response ->
+                Column(
+                    modifier = Modifier
+                        .height(450.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    response.features.forEach { feature ->
+                        val props = feature.properties
+                        EarthquakeCard(
+                            EarthquakeCardProps(
+                                color = when {
+                                    props.mag < 2.5 -> Color(0xFF00FF00)
+                                    props.mag < 4.5 && props.mag > 2.5 -> Color(0xFFFFA500)
+                                    else -> Color(0xFFFF0000)
+                                },
+                                title = props.title,
+                                mag = props.mag,
+                                detailsPageUrl = props.detail
+                            )
                         )
-                    )
+                    }
                 }
             }
         }
