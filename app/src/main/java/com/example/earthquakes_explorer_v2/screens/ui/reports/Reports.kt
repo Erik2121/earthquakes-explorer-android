@@ -24,6 +24,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.earthquakes_explorer_v2.R
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -87,7 +88,7 @@ interface ReportService {
 }
 
 @Composable
-fun Reports() {
+fun Reports(navController: NavController) {
     val context = LocalContext.current
     val sharedPreferences: SharedPreferences =
         context.getSharedPreferences("EarthquakePrefs", Context.MODE_PRIVATE)
@@ -111,9 +112,7 @@ fun Reports() {
         ) {
             Text(text = "Reported Earthquakes", color = Color.White, fontSize = 20.sp)
             OutlinedButton(onClick = {
-                Intent(context, AddReport::class.java).also {
-                    context.startActivity(it)
-                }
+                navController.navigate("addReport")
             }) {
                 Image(
                     imageVector = ImageVector.vectorResource(id = R.drawable.plus),

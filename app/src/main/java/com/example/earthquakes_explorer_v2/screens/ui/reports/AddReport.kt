@@ -67,17 +67,6 @@ object RetrofitInstanceReportsAdd {
     }
 }
 
-class AddReport : AppCompatActivity() {
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            val navController = rememberNavController()
-            AddReportScreen(navController)
-        }
-    }
-}
-
 @Composable
 fun AddReportScreen(navController: NavHostController) {
     val title = remember { mutableStateOf("") }
@@ -181,7 +170,7 @@ fun AddReportScreen(navController: NavHostController) {
                     } catch (e: Exception) {
                         e.printStackTrace()
                     } finally {
-                        navController.navigate(NavItem.Reports.route)
+                        
                         title.value = ""
                         magnitude.value = ""
                         place.value = ""

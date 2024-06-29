@@ -30,7 +30,7 @@ fun NavigationHost(
     auth = FirebaseAuth.getInstance()
     NavHost(navController, startDestination = NavItem.Home.route) {
         composable(NavItem.Home.route) { HomeScreen(auth) }
-        composable(NavItem.Reports.route) { Reports() }
+        composable(NavItem.Reports.route) { Reports(navController) }
         composable(NavItem.Settings.route) { SettingsScreen() }
         composable(NavItem.AddReport.route) { AddReportScreen(navController) }
     }
