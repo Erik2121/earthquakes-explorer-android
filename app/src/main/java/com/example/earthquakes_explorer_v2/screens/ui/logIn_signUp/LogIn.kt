@@ -1,4 +1,4 @@
-package com.example.earthquakes_explorer_v2
+package com.example.earthquakes_explorer_v2.screens.ui.logIn_signUp
 
 import android.content.ContentValues.TAG
 import android.content.Intent
@@ -12,6 +12,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.earthquakes_explorer_v2.R
+import com.example.earthquakes_explorer_v2.screens.ui.home.HomeActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.ktx.Firebase

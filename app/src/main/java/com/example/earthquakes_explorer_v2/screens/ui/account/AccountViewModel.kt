@@ -1,4 +1,4 @@
-package com.example.earthquakes_explorer_v2
+package com.example.earthquakes_explorer_v2.screens.ui.account
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel

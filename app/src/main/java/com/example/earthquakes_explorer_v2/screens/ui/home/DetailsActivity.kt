@@ -1,4 +1,4 @@
-package com.example.earthquakes_explorer_v2
+package com.example.earthquakes_explorer_v2.screens.ui.home
 
 import android.content.Intent
 import android.os.Bundle
@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.earthquakes_explorer_v2.R
 import com.google.gson.GsonBuilder
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient

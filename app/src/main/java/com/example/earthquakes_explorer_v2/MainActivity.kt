@@ -2,11 +2,12 @@ package com.example.earthquakes_explorer_v2
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.earthquakes_explorer_v2.screens.ui.home.HomeActivity
+import com.example.earthquakes_explorer_v2.screens.ui.logIn_signUp.LogIn
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.ktx.Firebase
@@ -30,17 +31,15 @@ class MainActivity : AppCompatActivity() {
     public override fun onStart() {
         super.onStart()
         val currentUser = auth.currentUser
-        Handler().postDelayed({
-            if (currentUser != null) {
-                Intent(this, HomeActivity::class.java).also {
-                    startActivity(it)
-                }
-            } else {
-                Intent(this, LogIn::class.java).also {
-                    startActivity(it)
-                }
+        if (currentUser != null) {
+            Intent(this, HomeActivity::class.java).also {
+                startActivity(it)
             }
-        }, 3000)
+        } else {
+            Intent(this, LogIn::class.java).also {
+                startActivity(it)
+            }
+        }
 
     }
 

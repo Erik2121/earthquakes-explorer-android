@@ -1,10 +1,9 @@
-package com.example.earthquakes_explorer_v2
+package com.example.earthquakes_explorer_v2.screens.ui.home
 
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.widget.Button
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
@@ -22,9 +21,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.rememberNavController
+import com.example.earthquakes_explorer_v2.screens.ui.logIn_signUp.LogIn
+import com.example.earthquakes_explorer_v2.R
+import com.example.earthquakes_explorer_v2.navigation.BottomNavigationBar
+import com.example.earthquakes_explorer_v2.navigation.NavigationHost
+import com.example.earthquakes_explorer_v2.screens.ui.account.Account
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import retrofit2.Retrofit
@@ -114,14 +118,26 @@ object RetrofitInstance {
 }
 
 class HomeActivity : AppCompatActivity() {
-    private lateinit var auth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        auth = FirebaseAuth.getInstance()
         setContent {
-            HomeScreen(auth)
+            MainScreen()
         }
+    }
+}
+
+
+@Composable
+fun MainScreen() {
+    val navController = rememberNavController()
+
+    Scaffold(
+        bottomBar = { BottomNavigationBar(navController) },
+        containerColor = Color.DarkGray
+
+    ) { innerPadding ->
+        NavigationHost(navController, Modifier.padding(innerPadding))
     }
 }
 
@@ -175,7 +191,6 @@ fun FilterSection() {
     val coroutineScope = rememberCoroutineScope()
 
     Column {
-        // Period Selection
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -195,8 +210,6 @@ fun FilterSection() {
                 Text(text = "Past Month", color = Color.White)
             }
         }
-
-        // Magnitude Selection
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -252,7 +265,10 @@ fun FilterSection() {
 
         earthquakeResponse?.let { response ->
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState())
+                modifier = Modifier
+                    .height(450.dp)
+                    .verticalScroll(rememberScrollState())
+
             ) {
                 response.features.forEach { feature ->
                     val props = feature.properties

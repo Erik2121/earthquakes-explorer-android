@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".SignUp">
+    tools:context=".screens.ui.logIn_signUp.SignUp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,9 +18,9 @@
             android:id="@+id/signUpEmail"
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            android:autofillHints="username"
             android:hint="@string/email_login"
-            android:inputType="textEmailAddress"
-            android:autofillHints="username" />
+            android:inputType="textEmailAddress" />
 
         <EditText
             android:id="@+id/signUpPassword"
@@ -31,16 +31,17 @@
             android:inputType="textPassword"
             android:password="true"
             tools:ignore="Deprecated" />
+
         <EditText
             android:id="@+id/signUpRetypePassword"
             android:layout_width="match_parent"
             android:layout_height="60dp"
+            android:layout_marginBottom="10dp"
             android:autofillHints="password"
             android:hint="@string/retype_password_sign_up"
             android:inputType="textPassword"
             android:password="true"
-            tools:ignore="Deprecated"
-            android:layout_marginBottom="10dp"/>
+            tools:ignore="Deprecated" />
 
         <Button
             android:id="@+id/buttonSignUp"

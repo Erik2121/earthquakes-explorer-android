@@ -15,21 +15,28 @@
         android:theme="@style/Theme.Earthquakes_Explorer_v2"
         tools:targetApi="31">
         <activity
-            android:name=".DetailsActivity"
+            android:name=".screens.ui.home.DetailsActivity"
             android:exported="false" />
         <activity
-            android:name=".Account"
+            android:name=".screens.ui.account.Account"
             android:exported="false" />
         <activity
-            android:name=".SignUp"
+            android:name=".screens.ui.logIn_signUp.SignUp"
             android:exported="false" />
         <activity
-            android:name=".LogIn"
+            android:name=".screens.ui.logIn_signUp.LogIn"
             android:exported="false" />
+
         <activity
-            android:name=".HomeActivity"
+            android:name=".screens.ui.home.HomeActivity"
             android:exported="false"
             android:label="Home" />
+
+        <!--        <activity-->
+        <!--            android:name=".screens.ui.reports.AddReport"-->
+        <!--            android:exported="false"-->
+        <!--            android:label="Add Report" />-->
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
