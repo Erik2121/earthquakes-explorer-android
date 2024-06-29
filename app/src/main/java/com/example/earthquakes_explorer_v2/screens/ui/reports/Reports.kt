@@ -1,6 +1,8 @@
 package com.example.earthquakes_explorer_v2.screens.ui.reports
 
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,8 +25,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.earthquakes_explorer_v2.R
-
-import com.google.gson.*
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonDeserializer
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.launch
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -44,11 +48,12 @@ data class EarthquakeReport(
 
 class EarthquakeReportDeserializer : JsonDeserializer<EarthquakeReport> {
     override fun deserialize(
-        json: JsonElement?,
+        json: com.google.gson.JsonElement?,
         typeOfT: Type?,
-        context: JsonDeserializationContext?
+        context: com.google.gson.JsonDeserializationContext?
     ): EarthquakeReport {
-        val jsonObject = json?.asJsonObject ?: throw JsonParseException("Invalid JSON")
+        val jsonObject =
+            json?.asJsonObject ?: throw com.google.gson.JsonParseException("Invalid JSON")
 
         val title = jsonObject.get("title")?.asString ?: ""
         val mag = jsonObject.get("mag")?.asString?.toFloatOrNull() ?: 0.0f
@@ -83,12 +88,16 @@ interface ReportService {
 
 @Composable
 fun Reports() {
+    val context = LocalContext.current
+    val sharedPreferences: SharedPreferences =
+        context.getSharedPreferences("EarthquakePrefs", Context.MODE_PRIVATE)
+    val gson = Gson()
+
     var reportsResponse by remember { mutableStateOf<List<EarthquakeReport>?>(null) }
     var filteredReports by remember { mutableStateOf<List<EarthquakeReport>?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var searchQuery by remember { mutableStateOf("") }
     val coroutineScope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -134,10 +143,21 @@ fun Reports() {
                     reportsResponse =
                         RetrofitInstanceReports.api.getReports("earthquake/myReportedEarthquakes")
                     filteredReports = reportsResponse
+
+                    // Save reports to local storage
+                    sharedPreferences.edit().putString("reports", gson.toJson(reportsResponse))
+                        .apply()
                     Log.d("Reports", reportsResponse.toString())
                 } catch (e: Exception) {
                     e.printStackTrace()
                     Log.d("Reports", e.toString())
+                    // Load reports from local storage
+                    val reportsJson = sharedPreferences.getString("reports", null)
+                    if (reportsJson != null) {
+                        val type = object : TypeToken<List<EarthquakeReport>>() {}.type
+                        reportsResponse = gson.fromJson(reportsJson, type)
+                        filteredReports = reportsResponse
+                    }
                 } finally {
                     isLoading = false
                 }

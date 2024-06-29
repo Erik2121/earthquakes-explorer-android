@@ -80,7 +80,6 @@ class AddReport : AppCompatActivity() {
 
 @Composable
 fun AddReportScreen(navController: NavHostController) {
-    val context = LocalContext.current
     val title = remember { mutableStateOf("") }
     val magnitude = remember { mutableStateOf("") }
     val place = remember { mutableStateOf("") }
@@ -178,9 +177,18 @@ fun AddReportScreen(navController: NavHostController) {
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
                         RetrofitInstanceReportsAdd.api.postReport(report)
-                        navController.navigate(NavItem.Reports.route)
+
                     } catch (e: Exception) {
                         e.printStackTrace()
+                    } finally {
+                        navController.navigate(NavItem.Reports.route)
+                        title.value = ""
+                        magnitude.value = ""
+                        place.value = ""
+                        date.value = ""
+                        tsunami.value = ""
+                        status.value = ""
+
                     }
                 }
             },
