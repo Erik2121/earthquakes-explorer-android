@@ -271,7 +271,7 @@ fun FilterSection() {
                 CircularProgressIndicator()
             }
         } else {
-            earthquakeResponse?.let { response ->
+            earthquakeResponse?.let { response -> // response is not null
                 Column(
                     modifier = Modifier
                         .height(450.dp)
@@ -350,7 +350,6 @@ fun EarthquakeCard(props: EarthquakeCardProps) {
                         .background(props.color, shape = RoundedCornerShape(5.dp))
                         .clickable {
                             navigateToDetails(context, props.detailsPageUrl)
-                            Log.d("daaa", "as")
                         },
                     contentAlignment = Alignment.Center
                 ) {

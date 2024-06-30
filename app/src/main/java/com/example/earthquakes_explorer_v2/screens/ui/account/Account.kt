@@ -42,9 +42,7 @@ import com.google.firebase.auth.FirebaseAuth
 
 class Account : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
-    private lateinit var logOutButton: Button
-
-
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
