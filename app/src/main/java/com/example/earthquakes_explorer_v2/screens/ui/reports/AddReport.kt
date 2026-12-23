@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,40 +28,10 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.earthquakes_explorer_v2.R
 import com.example.earthquakes_explorer_v2.navigation.NavItem
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import retrofit2.http.Body
-import retrofit2.http.POST
-
-data class EarthquakeReportAdd(
-    val title: String,
-    val mag: Float,
-    val place: String,
-    val time: String,
-    val tsunami: String,
-    val status: String
-)
-
-interface ReportServiceAdd {
-    @POST("earthquake/myReportedEarthquakes")
-    suspend fun postReport(@Body report: EarthquakeReportAdd)
-}
-
-object RetrofitInstanceReportsAdd {
-    val api: ReportServiceAdd by lazy {
-        Retrofit.Builder()
-            .baseUrl("https://example.mockapi.io/")
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(ReportServiceAdd::class.java)
-    }
-}
 
 @Composable
 fun AddReportScreen(navController: NavHostController) {
+    val context = LocalContext.current
     val title = remember { mutableStateOf("") }
     val magnitude = remember { mutableStateOf("") }
     val place = remember { mutableStateOf("") }
@@ -147,31 +118,17 @@ fun AddReportScreen(navController: NavHostController) {
 
         Button(
             onClick = {
-                val report = EarthquakeReportAdd(
+                val report = EarthquakeReport(
                     title = title.value,
                     mag = magnitude.value.toFloatOrNull() ?: 0.0f,
                     place = place.value,
                     time = date.value,
                     tsunami = tsunami.value,
-                    status = status.value
+                    status = status.value,
+                    id = System.currentTimeMillis().toString()
                 )
-                CoroutineScope(Dispatchers.IO).launch {
-                    try {
-                        RetrofitInstanceReportsAdd.api.postReport(report)
-
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    } finally {
-
-                        title.value = ""
-                        magnitude.value = ""
-                        place.value = ""
-                        date.value = ""
-                        tsunami.value = ""
-                        status.value = ""
-
-                    }
-                }
+                ReportsStore.addReport(context, report)
+                navController.navigate(NavItem.Reports.route)
             },
             modifier = Modifier.padding(vertical = 16.dp)
         ) {

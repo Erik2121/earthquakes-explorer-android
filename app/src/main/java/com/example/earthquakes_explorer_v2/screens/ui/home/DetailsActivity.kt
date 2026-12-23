@@ -165,7 +165,7 @@ interface EarthquakeDetailService {
 }
 
 object EarthquakeDetailRetrofitInstance {
-    private val loggingInterceptor = HttpLoggingInterceptor().apply {//logging all newtwork traffic
+    private val loggingInterceptor = HttpLoggingInterceptor().apply { // log all network traffic
         setLevel(HttpLoggingInterceptor.Level.BODY)
     }
 
@@ -199,7 +199,7 @@ class DetailsActivity : ComponentActivity() {
 
 @Composable
 fun DetailsScreen(detailsUrl: String) {
-    val context = LocalContext.current //folosim ca sa putem deschide o noua activitate
+    val context = LocalContext.current // needed to open another activity
     var earthquakeDetailsResponse by remember { mutableStateOf<EarthquakeDetailResponse?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     val coroutineScope = rememberCoroutineScope()
